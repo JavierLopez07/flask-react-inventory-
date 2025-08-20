@@ -21,3 +21,15 @@
 .boton-eliminar:hover {
   background-color: #c9302c; 
 }
+
+.filtros {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  font-weight: bold;
+}

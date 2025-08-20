@@ -28,6 +28,11 @@ function FormularioPieza({ pieza, modo = "crear", onPiezaGuardada }) {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    // Agregar fecha actual en formato ISO
+    const piezaConFecha = {
+      ...form,
+      fecha: new Date().toISOString(), // ← Aquí se agrega la fecha
+    };
 
     const url =
       modo === "editar"
@@ -39,7 +44,7 @@ function FormularioPieza({ pieza, modo = "crear", onPiezaGuardada }) {
     fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify(piezaConFecha),
     })
       .then((res) => res.json())
       .then((data) => {

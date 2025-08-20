@@ -2,9 +2,13 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaTrash, FaEdit } from "react-icons/fa";
 import "./ListaPiezas.css";
+import { formatearFechaISO } from "../utils/formatearFecha";
 
-function ListaPiezas() {
+function ListaPiezas({ rol }) {
   const [piezas, setPiezas] = useState([]);
+  const [filtroMotivo, setFiltroMotivo] = useState("");
+  const [filtroResponsable, setFiltroResponsable] = useState("");
+  const [filtroEstacion, setFiltroEstacion] = useState("");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -38,9 +42,56 @@ function ListaPiezas() {
     }
   };
 
+  // Extraer valores únicos para los filtros
+  const motivosUnicos = [...new Set(piezas.map((p) => p.motivo))];
+  const responsablesUnicos = [...new Set(piezas.map((p) => p.responsable))];
+  const estacionesUnicas = [...new Set(piezas.map((p) => p.linea_estacion))];
+
+  // Aplicar filtros
+  const piezasFiltradas = piezas.filter((p) => {
+    return (
+      (filtroMotivo === "" || p.motivo === filtroMotivo) &&
+      (filtroResponsable === "" || p.responsable === filtroResponsable) &&
+      (filtroEstacion === "" || p.linea_estacion === filtroEstacion)
+    );
+  });
+
   return (
     <div>
       <h2>Piezas fuera de línea</h2>
+
+      <div className="filtros">
+        <label>
+          Motivo:
+          <select value={filtroMotivo} onChange={(e) => setFiltroMotivo(e.target.value)}>
+            <option value="">Todos</option>
+            {motivosUnicos.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Responsable:
+          <select value={filtroResponsable} onChange={(e) => setFiltroResponsable(e.target.value)}>
+            <option value="">Todos</option>
+            {responsablesUnicos.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Estación:
+          <select value={filtroEstacion} onChange={(e) => setFiltroEstacion(e.target.value)}>
+            <option value="">Todas</option>
+            {estacionesUnicas.map((e) => (
+              <option key={e} value={e}>{e}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       <table>
         <thead>
           <tr>
@@ -54,17 +105,17 @@ function ListaPiezas() {
           </tr>
         </thead>
         <tbody>
-          {piezas.length === 0 ? (
+          {piezasFiltradas.length === 0 ? (
             <tr>
-              <td colSpan="7">No hay piezas registradas</td>
+              <td colSpan="7">No hay piezas que coincidan con el filtro</td>
             </tr>
           ) : (
-            piezas.map((p) => (
+            piezasFiltradas.map((p) => (
               <tr key={p.id}>
                 <td>{p.id}</td>
                 <td>{p.serial_no}</td>
                 <td>{p.motivo}</td>
-                <td>{p.fecha}</td>
+                <td>{formatearFechaISO(p.fecha)}</td>
                 <td>{p.responsable}</td>
                 <td>{p.linea_estacion}</td>
                 <td>
@@ -74,12 +125,14 @@ function ListaPiezas() {
                   >
                     <FaEdit /> Editar
                   </button>
-                  <button
-                    onClick={() => handleEliminar(p.id)}
-                    className="boton-eliminar"
-                  >
-                    <FaTrash /> Eliminar
-                  </button>
+                  {rol === "admin" && (
+                    <button
+                      onClick={() => handleEliminar(p.id)}
+                      className="boton-eliminar"
+                    >
+                      <FaTrash /> Eliminar
+                    </button>
+                  )}
                 </td>
               </tr>
             ))
